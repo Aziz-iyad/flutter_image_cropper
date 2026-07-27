@@ -286,9 +286,20 @@ class _HomePageState extends State<HomePage> {
         compressQuality: 100,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'Cropper',
+            title: 'Cropper',
+            subtitle: 'Adjust your image before saving',
+            titleTextStyle: const TextStyle(
+              color: Colors.red,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+            subtitleTextStyle: const TextStyle(
+              color: Colors.white70,
+              fontSize: 12,
+            ),
             toolbarColor: Colors.deepOrange,
             toolbarWidgetColor: Colors.white,
+            confirmButtonColor: const Color(0xFF02205F),
             initAspectRatio: CropAspectRatioPreset.square,
             lockAspectRatio: false,
             aspectRatioPresets: [
@@ -299,21 +310,26 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           IOSUiSettings(
-            title: 'Cropper',
+            title: 'حدّد الجزء الذي يحتوي على تفاصيل استثمارك',
+            subtitle: 'حرّك الإطار ليشمل البيانات المطلوية',
+            titleTextStyle: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            subtitleTextStyle: const TextStyle(
+              fontSize: 12,
+              color: Colors.white70,
+
+            ),
+            confirmButtonColor: const Color(0xFF02205F),
+            embedInNavigationController: true,
             aspectRatioPresets: [
               CropAspectRatioPreset.original,
               CropAspectRatioPreset.square,
               CropAspectRatioPreset.ratio4x3,
               CropAspectRatioPresetCustom(),
             ],
-          ),
-          WebUiSettings(
-            context: context,
-            presentStyle: WebPresentStyle.dialog,
-            size: const CropperSize(
-              width: 520,
-              height: 520,
-            ),
           ),
         ],
       );

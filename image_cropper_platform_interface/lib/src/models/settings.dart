@@ -129,6 +129,19 @@ abstract class PlatformUiSettings {
   Map<String, dynamic> toMap();
 }
 
+Map<String, dynamic>? _textStyleToMap(TextStyle? style) {
+  if (style == null) {
+    return null;
+  }
+
+  return {
+    'color': int32(style.color?.toARGB32()),
+    'font_size': style.fontSize,
+    'font_weight': style.fontWeight?.value,
+    'font_family': style.fontFamily,
+  };
+}
+
 ///
 /// A helper class provides properties that can be used to customize the cropper
 /// view on Android.
@@ -139,7 +152,19 @@ abstract class PlatformUiSettings {
 ///
 class AndroidUiSettings extends PlatformUiSettings {
   /// desired text for Toolbar title
+  final String? title;
+
+  /// desired text for Toolbar title
   final String? toolbarTitle;
+
+  /// desired text for Toolbar subtitle
+  final String? subtitle;
+
+  /// desired text style for Toolbar title
+  final TextStyle? titleTextStyle;
+
+  /// desired text style for Toolbar subtitle
+  final TextStyle? subtitleTextStyle;
 
   /// desired color of the Toolbar
   final Color? toolbarColor;
@@ -157,6 +182,9 @@ class AndroidUiSettings extends PlatformUiSettings {
 
   /// desired color of Toolbar text and buttons (default is black)
   final Color? toolbarWidgetColor;
+
+  /// desired color of the confirm/done button
+  final Color? confirmButtonColor;
 
   /// desired background color that should be applied to the root view
   final Color? backgroundColor;
@@ -207,7 +235,11 @@ class AndroidUiSettings extends PlatformUiSettings {
   final CropAspectRatioPresetData? initAspectRatio;
 
   AndroidUiSettings({
+    this.title,
     this.toolbarTitle,
+    this.subtitle,
+    this.titleTextStyle,
+    this.subtitleTextStyle,
     this.toolbarColor,
     @Deprecated(
         "This property is deprecated and no longer in use. Please use 'statusBarLight' instead.")
@@ -215,6 +247,7 @@ class AndroidUiSettings extends PlatformUiSettings {
     this.statusBarLight,
     this.navBarLight,
     this.toolbarWidgetColor,
+    this.confirmButtonColor,
     this.backgroundColor,
     this.activeControlsWidgetColor,
     this.dimmedLayerColor,
@@ -240,11 +273,17 @@ class AndroidUiSettings extends PlatformUiSettings {
 
   @override
   Map<String, dynamic> toMap() => {
-        'android.toolbar_title': this.toolbarTitle,
+        'android.toolbar_title': this.title ?? this.toolbarTitle,
+        'android.subtitle': this.subtitle,
+        'android.title_text_style': _textStyleToMap(this.titleTextStyle),
+        'android.subtitle_text_style': _textStyleToMap(this.subtitleTextStyle),
         'android.toolbar_color': int32(this.toolbarColor?.toARGB32()),
         'android.status_bar_light': this.statusBarLight,
         'android.nav_bar_light': this.navBarLight,
-        'android.toolbar_widget_color': int32(this.toolbarWidgetColor?.toARGB32()),
+        'android.toolbar_widget_color':
+            int32(this.toolbarWidgetColor?.toARGB32()),
+        'android.confirm_button_color':
+            int32(this.confirmButtonColor?.toARGB32()),
         'android.background_color': int32(this.backgroundColor?.toARGB32()),
         'android.active_controls_widget_color':
             int32(this.activeControlsWidgetColor?.toARGB32()),
@@ -355,6 +394,15 @@ class IOSUiSettings extends PlatformUiSettings {
   /// Title text that appears at the top of the view controller.
   final String? title;
 
+  /// Subtitle text that appears under the title when supported by the presentation.
+  final String? subtitle;
+
+  /// Desired text style for title text.
+  final TextStyle? titleTextStyle;
+
+  /// Desired text style for subtitle text.
+  final TextStyle? subtitleTextStyle;
+
   /// Title for the 'Done' button.
   /// Setting this will override the Default which is a localized string for "Done".
   final String? doneButtonTitle;
@@ -362,6 +410,9 @@ class IOSUiSettings extends PlatformUiSettings {
   /// Title for the 'Cancel' button.
   /// Setting this will override the Default which is a localized string for "Cancel".
   final String? cancelButtonTitle;
+
+  /// Desired color of the 'Done' button.
+  final Color? confirmButtonColor;
 
   /// controls the style of crop bounds, it can be rectangle or
   /// circle style (default is [CropStyle.rectangle]).
@@ -388,8 +439,12 @@ class IOSUiSettings extends PlatformUiSettings {
     this.aspectRatioLockDimensionSwapEnabled = false,
     this.aspectRatioLockEnabled = false,
     this.title,
+    this.subtitle,
+    this.titleTextStyle,
+    this.subtitleTextStyle,
     this.doneButtonTitle,
     this.cancelButtonTitle,
+    this.confirmButtonColor,
     this.cropStyle = CropStyle.rectangle,
     this.aspectRatioPresets = const [
       CropAspectRatioPreset.original,
@@ -422,8 +477,12 @@ class IOSUiSettings extends PlatformUiSettings {
             this.aspectRatioLockDimensionSwapEnabled,
         'ios.aspect_ratio_lock_enabled': this.aspectRatioLockEnabled,
         'ios.title': this.title,
+        'ios.subtitle': this.subtitle,
+        'ios.title_text_style': _textStyleToMap(this.titleTextStyle),
+        'ios.subtitle_text_style': _textStyleToMap(this.subtitleTextStyle),
         'ios.done_button_title': this.doneButtonTitle,
         'ios.cancel_button_title': this.cancelButtonTitle,
+        'ios.confirm_button_color': int32(this.confirmButtonColor?.toARGB32()),
         'ios.crop_style': this.cropStyle.name,
         'ios.aspect_ratio_presets': aspectRatioPresets
             .map<Map<String, dynamic>>((item) => {
@@ -728,6 +787,7 @@ int rotationAngleToNumber(RotationAngle angle) {
 
 class WebTranslations {
   final String title;
+  final String? subtitle;
   final String rotateLeftTooltip;
   final String rotateRightTooltip;
   final String cancelButton;
@@ -735,6 +795,7 @@ class WebTranslations {
 
   const WebTranslations({
     required this.title,
+    this.subtitle,
     required this.rotateLeftTooltip,
     required this.rotateRightTooltip,
     required this.cancelButton,
@@ -743,6 +804,7 @@ class WebTranslations {
 
   const WebTranslations.en()
       : title = 'Crop Image',
+        subtitle = null,
         rotateLeftTooltip = 'Rotate 90 degree counter-clockwise',
         rotateRightTooltip = 'Rotate 90 degree clockwise',
         cancelButton = 'Cancel',
@@ -755,6 +817,9 @@ class WebThemeData {
   final IconData? doneIcon;
   final IconData? backIcon;
   final Color? rotateIconColor;
+  final Color? confirmButtonColor;
+  final TextStyle? titleTextStyle;
+  final TextStyle? subtitleTextStyle;
   final double? scaleSliderMinValue;
   final double? scaleSliderMaxValue;
   final int? scaleSliderDivisions;
@@ -765,6 +830,9 @@ class WebThemeData {
     this.doneIcon,
     this.backIcon,
     this.rotateIconColor,
+    this.confirmButtonColor,
+    this.titleTextStyle,
+    this.subtitleTextStyle,
     this.scaleSliderMinValue,
     this.scaleSliderMaxValue,
     this.scaleSliderDivisions,
@@ -776,6 +844,9 @@ class WebThemeData {
     IconData? doneIcon,
     IconData? backIcon,
     Color? rotateIconColor,
+    Color? confirmButtonColor,
+    TextStyle? titleTextStyle,
+    TextStyle? subtitleTextStyle,
     double? scaleSliderMinValue,
     double? scaleSliderMaxValue,
     int? scaleSliderDivisions,
@@ -786,6 +857,9 @@ class WebThemeData {
       doneIcon: doneIcon ?? this.doneIcon,
       backIcon: backIcon ?? this.backIcon,
       rotateIconColor: rotateIconColor ?? this.rotateIconColor,
+      confirmButtonColor: confirmButtonColor ?? this.confirmButtonColor,
+      titleTextStyle: titleTextStyle ?? this.titleTextStyle,
+      subtitleTextStyle: subtitleTextStyle ?? this.subtitleTextStyle,
       scaleSliderMinValue: scaleSliderMinValue ?? this.scaleSliderMinValue,
       scaleSliderMaxValue: scaleSliderMaxValue ?? this.scaleSliderMaxValue,
       scaleSliderDivisions: scaleSliderDivisions ?? this.scaleSliderDivisions,
@@ -799,7 +873,11 @@ class WebThemeData {
     return other.rotateLeftIcon == rotateLeftIcon &&
         other.rotateRightIcon == rotateRightIcon &&
         other.doneIcon == doneIcon &&
+        other.backIcon == backIcon &&
         other.rotateIconColor == rotateIconColor &&
+        other.confirmButtonColor == confirmButtonColor &&
+        other.titleTextStyle == titleTextStyle &&
+        other.subtitleTextStyle == subtitleTextStyle &&
         other.scaleSliderMinValue == scaleSliderMinValue &&
         other.scaleSliderMaxValue == scaleSliderMaxValue &&
         other.scaleSliderDivisions == scaleSliderDivisions;
@@ -810,7 +888,11 @@ class WebThemeData {
     return rotateLeftIcon.hashCode ^
         rotateRightIcon.hashCode ^
         doneIcon.hashCode ^
+        backIcon.hashCode ^
         rotateIconColor.hashCode ^
+        confirmButtonColor.hashCode ^
+        titleTextStyle.hashCode ^
+        subtitleTextStyle.hashCode ^
         scaleSliderMinValue.hashCode ^
         scaleSliderMaxValue.hashCode ^
         scaleSliderDivisions.hashCode;

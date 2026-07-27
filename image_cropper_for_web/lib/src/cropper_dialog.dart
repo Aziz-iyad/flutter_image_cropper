@@ -76,15 +76,32 @@ class _CropperDialogState extends State<CropperDialog> {
   }
 
   Widget _header(BuildContext context) {
+    final subtitle = widget.translations.subtitle;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
       child: Row(
         mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            widget.translations.title,
-            style: Theme.of(context).textTheme.headlineSmall,
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.translations.title,
+                  overflow: TextOverflow.ellipsis,
+                  style: widget.themeData?.titleTextStyle ??
+                      Theme.of(context).textTheme.headlineSmall,
+                ),
+                if (subtitle != null && subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    overflow: TextOverflow.ellipsis,
+                    style: widget.themeData?.subtitleTextStyle ??
+                        Theme.of(context).textTheme.bodyMedium,
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -139,8 +156,9 @@ class _CropperDialogState extends State<CropperDialog> {
         ),
       );
     } else {
-      return ButtonBar(
-        buttonPadding: const EdgeInsets.symmetric(horizontal: 16.0),
+      return OverflowBar(
+        alignment: MainAxisAlignment.end,
+        spacing: 8.0,
         children: [
           TextButton(
             onPressed: () {
@@ -150,6 +168,12 @@ class _CropperDialogState extends State<CropperDialog> {
           ),
           ElevatedButton(
             onPressed: () => _doCrop(),
+            style: widget.themeData?.confirmButtonColor != null
+                ? ElevatedButton.styleFrom(
+                    backgroundColor: widget.themeData!.confirmButtonColor,
+                    foregroundColor: Colors.white,
+                  )
+                : null,
             child: Text(widget.translations.cropButton),
           ),
         ],

@@ -1,6 +1,7 @@
 name: image_cropper
 description: A Flutter plugin for Android, iOS and Web supports cropping images
 version: 12.2.0
+publish_to: none
 homepage: https://github.com/hnvn/flutter_image_cropper
 
 environment:
@@ -21,8 +22,10 @@ flutter:
 dependencies:
   flutter:
     sdk: flutter
-  image_cropper_platform_interface: ^8.0.0
-  image_cropper_for_web: ^7.0.0
+  image_cropper_platform_interface:
+    path: ../image_cropper_platform_interface
+  image_cropper_for_web:
+    path: ../image_cropper_for_web
 
 dev_dependencies:
   flutter_test:

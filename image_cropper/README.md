@@ -116,11 +116,16 @@ JavaScript image cropper.
 
 | Property                    | Description                                                                                                | Type                            |
 |-----------------------------|------------------------------------------------------------------------------------------------------------|---------------------------------|
+| `title`                     | desired text for Toolbar title                                                                             | String                          |
 | `toolbarTitle`              | desired text for Toolbar title                                                                             | String                          |
+| `subtitle`                  | desired text for Toolbar subtitle                                                                          | String                          |
+| `titleTextStyle`            | desired text style for Toolbar title                                                                       | TextStyle                       |
+| `subtitleTextStyle`         | desired text style for Toolbar subtitle                                                                    | TextStyle                       |
 | `toolbarColor`              | desired color of the Toolbar                                                                               | Color                           |
 | `statusBarLight`            | set to true for light status bar (dark icons), false for dark status bar (light icons)                     | bool                            |
 | `navBarLight`               | set to true for light navigation bar (dark icons), false for dark navigation bar (light icons)             | bool                            |
 | `toolbarWidgetColor`        | desired color of Toolbar text and buttons (default is darker orange)                                       | Color                           |
+| `confirmButtonColor`        | desired color of the confirm/done button                                                                   | Color                           |
 | `backgroundColor`           | desired background color that should be applied to the root view                                           | Color                           |
 | `activeControlsWidgetColor` | desired resolved color of the active and selected widget and progress wheel middle line (default is white) | Color                           |
 | `dimmedLayerColor`          | desired color of dimmed area around the crop bounds                                                        | Color                           |
@@ -166,8 +171,12 @@ JavaScript image cropper.
 | `aspectRatioLockDimensionSwapEnabled` | If true, a custom aspect ratio is set, and the `aspectRatioLockEnabled` is set to true, the crop box will swap it's dimensions depending on portrait or landscape sized images. This value also controls whether the dimensions can swap when the image is rotated (default is false)                                                       | bool                            |
 | `aspectRatioLockEnabled`              | If true, while it can still be resized, the crop box will be locked to its current aspect ratio. If this is set to true, and `resetAspectRatioEnabled` is set to false, then the aspect ratio button will automatically be hidden from the toolbar (default is false)                                                                       | bool                            |
 | `title`                               | Title text that appears at the top of the view controller.                                                                                                                                                                                                                                                                                  | String                          |
+| `subtitle`                            | Subtitle text that appears under the title when supported by the presentation.                                                                                                                                                                                                                                                              | String                          |
+| `titleTextStyle`                      | Desired text style for title text.                                                                                                                                                                                                                                                                                                         | TextStyle                       |
+| `subtitleTextStyle`                   | Desired text style for subtitle text.                                                                                                                                                                                                                                                                                                      | TextStyle                       |
 | `doneButtonTitle`                     | Title for the 'Done' button. Setting this will override the Default which is a localized string for "Done"                                                                                                                                                                                                                                  | String                          |
 | `cancelButtonTitle`                   | Title for the 'Cancel' button. Setting this will override the Default which is a localized string for "Cancel"                                                                                                                                                                                                                              | String                          |
+| `confirmButtonColor`                  | Desired color of the 'Done' button.                                                                                                                                                                                                                                                                                                        | Color                           |
 | `cropStyle`                           | controls the style of crop bounds, it can be rectangle or circle style (default is `CropStyle.rectangle`).                                                                                                                                                                                                                                  | CropStyle                       |
 | `aspectRatioPresets`                  | controls the list of aspect ratios in the crop menu view.                                                                                                                                                                                                                                                                                   | List<CropAspectRatioPresetData> |
 
@@ -304,9 +313,20 @@ CroppedFile croppedFile = await ImageCropper().cropImage(
     sourcePath: imageFile.path,
     uiSettings: [
       AndroidUiSettings(
-        toolbarTitle: 'Cropper',
+        title: 'Cropper',
+        subtitle: 'Adjust your image before saving',
+        titleTextStyle: TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+        subtitleTextStyle: TextStyle(
+          color: Colors.white70,
+          fontSize: 12,
+        ),
         toolbarColor: Colors.deepOrange,
         toolbarWidgetColor: Colors.white,
+        confirmButtonColor: Color(0xFF02205F),
         aspectRatioPresets: [
           CropAspectRatioPreset.original,
           CropAspectRatioPreset.square,
@@ -315,6 +335,17 @@ CroppedFile croppedFile = await ImageCropper().cropImage(
       ),
       IOSUiSettings(
         title: 'Cropper',
+        subtitle: 'Adjust your image before saving',
+        titleTextStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+        subtitleTextStyle: TextStyle(
+          fontSize: 12,
+          color: Colors.black54,
+        ),
+        confirmButtonColor: Color(0xFF02205F),
+        embedInNavigationController: true,
         aspectRatioPresets: [
           CropAspectRatioPreset.original,
           CropAspectRatioPreset.square,
@@ -323,6 +354,25 @@ CroppedFile croppedFile = await ImageCropper().cropImage(
       ),
       WebUiSettings(
         context: context,
+        translations: WebTranslations(
+          title: 'Cropper',
+          subtitle: 'Adjust your image before saving',
+          rotateLeftTooltip: 'Rotate 90 degree counter-clockwise',
+          rotateRightTooltip: 'Rotate 90 degree clockwise',
+          cancelButton: 'Cancel',
+          cropButton: 'Crop',
+        ),
+        themeData: WebThemeData(
+          confirmButtonColor: Color(0xFF02205F),
+          titleTextStyle: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w600,
+          ),
+          subtitleTextStyle: TextStyle(
+            fontSize: 13,
+            color: Colors.black54,
+          ),
+        ),
       ),
     ],
   );

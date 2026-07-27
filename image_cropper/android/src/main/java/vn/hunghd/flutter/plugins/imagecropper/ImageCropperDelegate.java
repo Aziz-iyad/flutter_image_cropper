@@ -99,7 +99,10 @@ public class ImageCropperDelegate implements PluginRegistry.ActivityResultListen
             cropper.withAspectRatio(ratioX.floatValue(), ratioY.floatValue());
         }
 
-        activity.startActivityForResult(cropper.getIntent(activity), UCrop.REQUEST_CROP);
+        Intent cropIntent = cropper.getIntent(activity);
+        cropIntent.setClass(activity, ImageCropperActivity.class);
+        setupToolbarCustomizationExtras(cropIntent, call);
+        activity.startActivityForResult(cropIntent, UCrop.REQUEST_CROP);
     }
 
     public void recoverImage(MethodCall call, MethodChannel.Result result) {
@@ -228,6 +231,50 @@ public class ImageCropperDelegate implements PluginRegistry.ActivityResultListen
         }
         if (hideBottomControls != null) {
             options.setHideBottomControls(hideBottomControls);
+        }
+    }
+
+    private void setupToolbarCustomizationExtras(Intent intent, MethodCall call) {
+        String title = call.argument("android.toolbar_title");
+        String subtitle = call.argument("android.subtitle");
+        Integer confirmButtonColor = call.argument("android.confirm_button_color");
+        Map<?, ?> titleTextStyle = call.argument("android.title_text_style");
+        Map<?, ?> subtitleTextStyle = call.argument("android.subtitle_text_style");
+
+        if (title != null) {
+            intent.putExtra(ImageCropperActivity.EXTRA_TITLE, title);
+        }
+        if (subtitle != null) {
+            intent.putExtra(ImageCropperActivity.EXTRA_SUBTITLE, subtitle);
+        }
+        if (confirmButtonColor != null) {
+            intent.putExtra(ImageCropperActivity.EXTRA_CONFIRM_BUTTON_COLOR, confirmButtonColor);
+        }
+        putTextStyleExtras(intent, ImageCropperActivity.EXTRA_TITLE_STYLE_PREFIX, titleTextStyle);
+        putTextStyleExtras(intent, ImageCropperActivity.EXTRA_SUBTITLE_STYLE_PREFIX, subtitleTextStyle);
+    }
+
+    private void putTextStyleExtras(Intent intent, String prefix, Map<?, ?> style) {
+        if (style == null) {
+            return;
+        }
+
+        Object color = style.get("color");
+        Object fontSize = style.get("font_size");
+        Object fontWeight = style.get("font_weight");
+        Object fontFamily = style.get("font_family");
+
+        if (color instanceof Integer) {
+            intent.putExtra(prefix + "_color", (Integer) color);
+        }
+        if (fontSize instanceof Number) {
+            intent.putExtra(prefix + "_font_size", ((Number) fontSize).floatValue());
+        }
+        if (fontWeight instanceof Integer) {
+            intent.putExtra(prefix + "_font_weight", (Integer) fontWeight);
+        }
+        if (fontFamily instanceof String) {
+            intent.putExtra(prefix + "_font_family", (String) fontFamily);
         }
     }
 

@@ -43,9 +43,27 @@ class _CropperPageState extends State<CropperPage> {
 
   @override
   Widget build(BuildContext context) {
+    final subtitle = widget.translations.subtitle;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.translations.title),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.translations.title,
+              overflow: TextOverflow.ellipsis,
+              style: widget.themeData?.titleTextStyle,
+            ),
+            if (subtitle != null && subtitle.isNotEmpty)
+              Text(
+                subtitle,
+                overflow: TextOverflow.ellipsis,
+                style: widget.themeData?.subtitleTextStyle ??
+                    Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
         leading: widget.themeData?.backIcon != null
             ? IconButton(
                 onPressed: () {
@@ -71,7 +89,10 @@ class _CropperPageState extends State<CropperPage> {
           else
             IconButton(
               onPressed: () => _doCrop(),
-              icon: Icon(widget.themeData?.doneIcon ?? Icons.done),
+              icon: Icon(
+                widget.themeData?.doneIcon ?? Icons.done,
+                color: widget.themeData?.confirmButtonColor,
+              ),
             ),
         ],
       ),

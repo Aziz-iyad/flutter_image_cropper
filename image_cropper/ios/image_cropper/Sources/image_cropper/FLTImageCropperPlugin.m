@@ -37,6 +37,10 @@
     NSString *compressFormat = call.arguments[@"compress_format"];
     BOOL embedInNavigationController =
         [call.arguments[@"ios.embed_in_navigation_controller"] boolValue];
+    if (!embedInNavigationController &&
+        [self shouldEmbedInNavigationControllerForCustomTitle:call.arguments]) {
+      embedInNavigationController = YES;
+    }
 
     UIImage *image = [UIImage imageWithContentsOfFile:sourcePath];
 
@@ -152,11 +156,17 @@
             cropViewController.transitioningDelegate;
         [capturedFlutterTop presentViewController:navigationController
                                          animated:YES
-                                       completion:nil];
+                                       completion:^{
+          [self applyTitleCustomizationForViewController:cropViewController
+                                                 options:call.arguments];
+        }];
       } else {
         [capturedFlutterTop presentViewController:cropViewController
                                          animated:YES
-                                       completion:nil];
+                                       completion:^{
+          [self applyTitleCustomizationForViewController:cropViewController
+                                                 options:call.arguments];
+        }];
       }
     };
 
@@ -178,6 +188,16 @@
   }
 }
 
+- (BOOL)shouldEmbedInNavigationControllerForCustomTitle:(NSDictionary *)options {
+  NSString *subtitle = options[@"ios.subtitle"];
+  NSDictionary *titleTextStyle = options[@"ios.title_text_style"];
+  NSDictionary *subtitleTextStyle = options[@"ios.subtitle_text_style"];
+
+  return (subtitle && [subtitle isKindOfClass:[NSString class]] && subtitle.length > 0) ||
+      (titleTextStyle && [titleTextStyle isKindOfClass:[NSDictionary class]]) ||
+      (subtitleTextStyle && [subtitleTextStyle isKindOfClass:[NSDictionary class]]);
+}
+
 - (void)setupUiCustomizedOptions:(id)options
                forViewController:(TOCropViewController *)controller {
   NSNumber *minimumAspectRatio = options[@"ios.minimum_aspect_ratio"];
@@ -196,8 +216,12 @@
   NSNumber *aspectRatioLockDimensionSwapEnabled = options[@"ios.aspect_ratio_lock_dimension_swap_enabled"];
   NSNumber *aspectRatioLockEnabled = options[@"ios.aspect_ratio_lock_enabled"];
   NSString *title = options[@"ios.title"];
+  NSString *subtitle = options[@"ios.subtitle"];
+  NSDictionary *titleTextStyle = options[@"ios.title_text_style"];
+  NSDictionary *subtitleTextStyle = options[@"ios.subtitle_text_style"];
   NSString *doneButtonTitle = options[@"ios.done_button_title"];
   NSString *cancelButtonTitle = options[@"ios.cancel_button_title"];
+  NSNumber *confirmButtonColor = options[@"ios.confirm_button_color"];
 
   if (minimumAspectRatio && [minimumAspectRatio isKindOfClass:[NSNumber class]]) {
     controller.minimumAspectRatio = minimumAspectRatio.floatValue;
@@ -242,12 +266,232 @@
   if (title && [title isKindOfClass:[NSString class]]) {
     controller.title = title;
   }
+  if ((subtitle && [subtitle isKindOfClass:[NSString class]]) ||
+      (titleTextStyle && [titleTextStyle isKindOfClass:[NSDictionary class]]) ||
+      (subtitleTextStyle && [subtitleTextStyle isKindOfClass:[NSDictionary class]])) {
+    [self setupTitleViewForViewController:controller
+                                    title:title
+                                 subtitle:subtitle
+                           titleTextStyle:titleTextStyle
+                        subtitleTextStyle:subtitleTextStyle];
+    [self applyTitleCustomizationForViewController:controller
+                                           options:options];
+  }
   if (doneButtonTitle && [doneButtonTitle isKindOfClass:[NSString class]]) {
     controller.doneButtonTitle = doneButtonTitle;
   }
   if (cancelButtonTitle && [cancelButtonTitle isKindOfClass:[NSString class]]) {
     controller.cancelButtonTitle = cancelButtonTitle;
   }
+  if (confirmButtonColor && [confirmButtonColor isKindOfClass:[NSNumber class]]) {
+    controller.doneButtonColor = [self colorFromNumber:confirmButtonColor];
+  }
+}
+
+- (void)setupTitleViewForViewController:(TOCropViewController *)controller
+                                  title:(NSString *)title
+                               subtitle:(NSString *)subtitle
+                         titleTextStyle:(NSDictionary *)titleTextStyle
+                      subtitleTextStyle:(NSDictionary *)subtitleTextStyle {
+  NSString *resolvedTitle = title;
+  if (!resolvedTitle || ![resolvedTitle isKindOfClass:[NSString class]]) {
+    resolvedTitle = controller.title;
+  }
+  BOOL hasSubtitle = subtitle && [subtitle isKindOfClass:[NSString class]] && subtitle.length > 0;
+  if ((!resolvedTitle || resolvedTitle.length == 0) && !hasSubtitle) {
+    return;
+  }
+
+  UIStackView *titleView = [[UIStackView alloc] initWithFrame:CGRectMake(0, 0, 220, 44)];
+  titleView.axis = UILayoutConstraintAxisVertical;
+  titleView.alignment = UIStackViewAlignmentCenter;
+  titleView.distribution = UIStackViewDistributionEqualCentering;
+  titleView.spacing = 6.0;
+
+  if (resolvedTitle && resolvedTitle.length > 0) {
+    UILabel *titleLabel = [[UILabel alloc] init];
+    titleLabel.text = resolvedTitle;
+    titleLabel.textAlignment = NSTextAlignmentCenter;
+    titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    titleLabel.numberOfLines = 1;
+    titleLabel.font = [self fontFromTextStyle:titleTextStyle
+                                 defaultSize:17.0
+                                defaultWeight:UIFontWeightSemibold];
+    titleLabel.textColor = [self textColorFromTextStyle:titleTextStyle
+                                           defaultColor:[UIColor blackColor]];
+    [titleView addArrangedSubview:titleLabel];
+  }
+
+  if (hasSubtitle) {
+    UILabel *subtitleLabel = [[UILabel alloc] init];
+    subtitleLabel.text = subtitle;
+    subtitleLabel.textAlignment = NSTextAlignmentCenter;
+    subtitleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    subtitleLabel.numberOfLines = 1;
+    subtitleLabel.font = [self fontFromTextStyle:subtitleTextStyle
+                                    defaultSize:12.0
+                                   defaultWeight:UIFontWeightRegular];
+    subtitleLabel.textColor = [self textColorFromTextStyle:subtitleTextStyle
+                                              defaultColor:[UIColor darkGrayColor]];
+    [titleView addArrangedSubview:subtitleLabel];
+  }
+
+  controller.navigationItem.titleView = titleView;
+}
+
+- (void)applyTitleCustomizationForViewController:(TOCropViewController *)controller
+                                         options:(NSDictionary *)options {
+  NSString *title = options[@"ios.title"];
+  NSString *subtitle = options[@"ios.subtitle"];
+  NSDictionary *titleTextStyle = options[@"ios.title_text_style"];
+  NSDictionary *subtitleTextStyle = options[@"ios.subtitle_text_style"];
+  BOOL hasSubtitle = subtitle && [subtitle isKindOfClass:[NSString class]] && subtitle.length > 0;
+  BOOL hasTitleStyle = titleTextStyle && [titleTextStyle isKindOfClass:[NSDictionary class]];
+  BOOL hasSubtitleStyle = subtitleTextStyle && [subtitleTextStyle isKindOfClass:[NSDictionary class]];
+
+  if ((!title || ![title isKindOfClass:[NSString class]]) &&
+      !hasSubtitle && !hasTitleStyle && !hasSubtitleStyle) {
+    return;
+  }
+
+  [controller view];
+  UILabel *titleLabel = controller.titleLabel;
+  if (!titleLabel) {
+    return;
+  }
+
+  NSString *resolvedTitle = title && [title isKindOfClass:[NSString class]]
+      ? title
+      : titleLabel.text;
+  if (!resolvedTitle) {
+    resolvedTitle = @"";
+  }
+
+  titleLabel.numberOfLines = hasSubtitle ? 2 : 1;
+  titleLabel.textAlignment = NSTextAlignmentCenter;
+  titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+  titleLabel.attributedText = [self attributedTitleWithTitle:resolvedTitle
+                                                    subtitle:subtitle
+                                              titleTextStyle:titleTextStyle
+                                           subtitleTextStyle:subtitleTextStyle
+                                               fallbackLabel:titleLabel];
+  titleLabel.alpha = 1.0f;
+  [titleLabel sizeToFit];
+  [titleLabel.superview setNeedsLayout];
+  [controller.view setNeedsLayout];
+  [controller.view layoutIfNeeded];
+}
+
+- (NSAttributedString *)attributedTitleWithTitle:(NSString *)title
+                                        subtitle:(NSString *)subtitle
+                                  titleTextStyle:(NSDictionary *)titleTextStyle
+                               subtitleTextStyle:(NSDictionary *)subtitleTextStyle
+                                   fallbackLabel:(UILabel *)fallbackLabel {
+  BOOL hasSubtitle = subtitle && [subtitle isKindOfClass:[NSString class]] && subtitle.length > 0;
+  NSString *text = hasSubtitle
+      ? [NSString stringWithFormat:@"%@\n%@", title, subtitle]
+      : title;
+  NSMutableAttributedString *attributedText =
+      [[NSMutableAttributedString alloc] initWithString:text];
+
+  NSMutableParagraphStyle *paragraphStyle = [[NSMutableParagraphStyle alloc] init];
+  paragraphStyle.alignment = NSTextAlignmentCenter;
+  paragraphStyle.lineBreakMode = NSLineBreakByTruncatingTail;
+  paragraphStyle.lineSpacing = 6.0;
+
+  UIFont *titleFont = [self fontFromTextStyle:titleTextStyle
+                                  defaultSize:fallbackLabel.font ? fallbackLabel.font.pointSize : 17.0
+                                 defaultWeight:UIFontWeightSemibold];
+  UIColor *titleColor = [self textColorFromTextStyle:titleTextStyle
+                                        defaultColor:fallbackLabel.textColor ?: [UIColor whiteColor]];
+  [attributedText addAttributes:@{
+    NSFontAttributeName: titleFont,
+    NSForegroundColorAttributeName: titleColor,
+    NSParagraphStyleAttributeName: paragraphStyle
+  } range:NSMakeRange(0, title.length)];
+
+  if (hasSubtitle) {
+    NSRange subtitleRange = NSMakeRange(title.length + 1, subtitle.length);
+    UIFont *subtitleFont = [self fontFromTextStyle:subtitleTextStyle
+                                      defaultSize:12.0
+                                     defaultWeight:UIFontWeightRegular];
+    UIColor *subtitleColor = [self textColorFromTextStyle:subtitleTextStyle
+                                             defaultColor:fallbackLabel.textColor ?: [UIColor whiteColor]];
+    [attributedText addAttributes:@{
+      NSFontAttributeName: subtitleFont,
+      NSForegroundColorAttributeName: subtitleColor,
+      NSParagraphStyleAttributeName: paragraphStyle
+    } range:subtitleRange];
+  }
+
+  return attributedText;
+}
+
+- (UIFont *)fontFromTextStyle:(NSDictionary *)style
+                  defaultSize:(CGFloat)defaultSize
+                 defaultWeight:(UIFontWeight)defaultWeight {
+  CGFloat fontSize = defaultSize;
+  UIFontWeight fontWeight = defaultWeight;
+  NSString *fontFamily;
+
+  if (style && [style isKindOfClass:[NSDictionary class]]) {
+    NSNumber *fontSizeValue = style[@"font_size"];
+    NSNumber *fontWeightValue = style[@"font_weight"];
+    NSString *fontFamilyValue = style[@"font_family"];
+    if (fontSizeValue && [fontSizeValue isKindOfClass:[NSNumber class]]) {
+      fontSize = fontSizeValue.floatValue;
+    }
+    if (fontWeightValue && [fontWeightValue isKindOfClass:[NSNumber class]]) {
+      fontWeight = [self fontWeightFromNumber:fontWeightValue];
+    }
+    if (fontFamilyValue && [fontFamilyValue isKindOfClass:[NSString class]]) {
+      fontFamily = fontFamilyValue;
+    }
+  }
+
+  if (fontFamily && fontFamily.length > 0) {
+    UIFont *font = [UIFont fontWithName:fontFamily size:fontSize];
+    if (font) {
+      return font;
+    }
+  }
+  return [UIFont systemFontOfSize:fontSize weight:fontWeight];
+}
+
+- (UIFontWeight)fontWeightFromNumber:(NSNumber *)number {
+  NSInteger weight = number.integerValue;
+  if (weight >= 900) {
+    return UIFontWeightHeavy;
+  } else if (weight >= 800) {
+    return UIFontWeightBold;
+  } else if (weight >= 700) {
+    return UIFontWeightSemibold;
+  } else if (weight >= 600) {
+    return UIFontWeightMedium;
+  } else if (weight <= 300) {
+    return UIFontWeightLight;
+  }
+  return UIFontWeightRegular;
+}
+
+- (UIColor *)textColorFromTextStyle:(NSDictionary *)style
+                       defaultColor:(UIColor *)defaultColor {
+  if (style && [style isKindOfClass:[NSDictionary class]]) {
+    NSNumber *colorValue = style[@"color"];
+    if (colorValue && [colorValue isKindOfClass:[NSNumber class]]) {
+      return [self colorFromNumber:colorValue];
+    }
+  }
+  return defaultColor;
+}
+
+- (UIColor *)colorFromNumber:(NSNumber *)number {
+  uint32_t argb = number.unsignedIntValue;
+  CGFloat alpha = ((argb >> 24) & 0xFF) / 255.0f;
+  CGFloat red = ((argb >> 16) & 0xFF) / 255.0f;
+  CGFloat green = ((argb >> 8) & 0xFF) / 255.0f;
+  CGFloat blue = (argb & 0xFF) / 255.0f;
+  return [UIColor colorWithRed:red green:green blue:blue alpha:alpha];
 }
 
 - (TOCropViewControllerAspectRatioPreset*)parseAspectRatioPresetFromDict:(NSDictionary *)dict {
