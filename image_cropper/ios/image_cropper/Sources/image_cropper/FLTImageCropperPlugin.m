@@ -284,7 +284,9 @@
     controller.cancelButtonTitle = cancelButtonTitle;
   }
   if (confirmButtonColor && [confirmButtonColor isKindOfClass:[NSNumber class]]) {
-    controller.doneButtonColor = [self colorFromNumber:confirmButtonColor];
+    if (@available(iOS 13.0, *)) {
+      controller.doneButtonColor = [self colorFromNumber:confirmButtonColor];
+    }
   }
 }
 
