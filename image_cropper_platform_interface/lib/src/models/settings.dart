@@ -414,6 +414,12 @@ class IOSUiSettings extends PlatformUiSettings {
   /// Desired color of the 'Done' button.
   final Color? confirmButtonColor;
 
+  /// Desired color of the text-style 'Done' button.
+  ///
+  /// This is used when iOS renders the confirm action as text instead of an
+  /// icon button.
+  final Color? confirmTextButtonColor;
+
   /// controls the style of crop bounds, it can be rectangle or
   /// circle style (default is [CropStyle.rectangle]).
   final CropStyle cropStyle;
@@ -445,6 +451,7 @@ class IOSUiSettings extends PlatformUiSettings {
     this.doneButtonTitle,
     this.cancelButtonTitle,
     this.confirmButtonColor,
+    this.confirmTextButtonColor,
     this.cropStyle = CropStyle.rectangle,
     this.aspectRatioPresets = const [
       CropAspectRatioPreset.original,
@@ -483,6 +490,8 @@ class IOSUiSettings extends PlatformUiSettings {
         'ios.done_button_title': this.doneButtonTitle,
         'ios.cancel_button_title': this.cancelButtonTitle,
         'ios.confirm_button_color': int32(this.confirmButtonColor?.toARGB32()),
+        'ios.confirm_text_button_color':
+            int32(this.confirmTextButtonColor?.toARGB32()),
         'ios.crop_style': this.cropStyle.name,
         'ios.aspect_ratio_presets': aspectRatioPresets
             .map<Map<String, dynamic>>((item) => {

@@ -159,6 +159,8 @@
                                        completion:^{
           [self applyTitleCustomizationForViewController:cropViewController
                                                  options:call.arguments];
+          [self applyConfirmTextButtonColorForViewController:cropViewController
+                                                     options:call.arguments];
         }];
       } else {
         [capturedFlutterTop presentViewController:cropViewController
@@ -166,6 +168,8 @@
                                        completion:^{
           [self applyTitleCustomizationForViewController:cropViewController
                                                  options:call.arguments];
+          [self applyConfirmTextButtonColorForViewController:cropViewController
+                                                     options:call.arguments];
         }];
       }
     };
@@ -288,6 +292,73 @@
       controller.doneButtonColor = [self colorFromNumber:confirmButtonColor];
     }
   }
+}
+
+- (void)applyConfirmTextButtonColorForViewController:(TOCropViewController *)controller
+                                             options:(NSDictionary *)options {
+  NSNumber *confirmTextButtonColor = options[@"ios.confirm_text_button_color"];
+  if (!confirmTextButtonColor || ![confirmTextButtonColor isKindOfClass:[NSNumber class]]) {
+    return;
+  }
+
+  UIColor *color = [self colorFromNumber:confirmTextButtonColor];
+  [self applyConfirmTextButtonColorInView:controller.view
+                                    color:color];
+}
+
+- (void)applyConfirmTextButtonColorInView:(UIView *)view
+                                    color:(UIColor *)color {
+  for (UIView *subview in view.subviews) {
+    if ([subview isKindOfClass:[UIButton class]]) {
+      UIButton *button = (UIButton *)subview;
+      if ([self isVisibleTextStyleConfirmButton:button]) {
+        [button setTitleColor:color forState:UIControlStateNormal];
+        [button setTitleColor:color forState:UIControlStateHighlighted];
+        [button setTitleColor:[color colorWithAlphaComponent:0.5f]
+                      forState:UIControlStateDisabled];
+      }
+    }
+
+    [self applyConfirmTextButtonColorInView:subview
+                                      color:color];
+  }
+}
+
+- (BOOL)isVisibleTextStyleConfirmButton:(UIButton *)button {
+  if (button.hidden || button.alpha <= 0.01f || !button.userInteractionEnabled) {
+    return NO;
+  }
+
+  NSString *title = [button titleForState:UIControlStateNormal];
+  if (!title || title.length == 0) {
+    return NO;
+  }
+
+  UIImage *normalImage = [button imageForState:UIControlStateNormal];
+  UIImage *currentImage = button.currentImage;
+  if (normalImage || currentImage) {
+    return NO;
+  }
+
+  return [self button:button hasConfirmActionForControlEvent:UIControlEventTouchUpInside] ||
+      [self button:button hasConfirmActionForControlEvent:UIControlEventPrimaryActionTriggered];
+}
+
+- (BOOL)button:(UIButton *)button
+    hasConfirmActionForControlEvent:(UIControlEvents)controlEvent {
+  for (id target in button.allTargets) {
+    NSArray<NSString *> *actions =
+        [button actionsForTarget:target
+                  forControlEvent:controlEvent];
+    for (NSString *action in actions) {
+      NSString *lowercaseAction = action.lowercaseString;
+      if ([lowercaseAction containsString:@"done"] ||
+          [lowercaseAction containsString:@"crop"]) {
+        return YES;
+      }
+    }
+  }
+  return NO;
 }
 
 - (void)setupTitleViewForViewController:(TOCropViewController *)controller

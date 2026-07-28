@@ -320,9 +320,9 @@ class _HomePageState extends State<HomePage> {
             subtitleTextStyle: const TextStyle(
               fontSize: 12,
               color: Colors.white70,
-
             ),
             confirmButtonColor: const Color(0xFF02205F),
+            confirmTextButtonColor: const Color(0xFF0A85FF),
             embedInNavigationController: true,
             aspectRatioPresets: [
               CropAspectRatioPreset.original,

@@ -177,6 +177,7 @@ JavaScript image cropper.
 | `doneButtonTitle`                     | Title for the 'Done' button. Setting this will override the Default which is a localized string for "Done"                                                                                                                                                                                                                                  | String                          |
 | `cancelButtonTitle`                   | Title for the 'Cancel' button. Setting this will override the Default which is a localized string for "Cancel"                                                                                                                                                                                                                              | String                          |
 | `confirmButtonColor`                  | Desired color of the 'Done' button.                                                                                                                                                                                                                                                                                                        | Color                           |
+| `confirmTextButtonColor`              | Desired color of the text-style 'Done' button when iOS renders the confirm action as text instead of an icon button.                                                                                                                                                                                                                       | Color                           |
 | `cropStyle`                           | controls the style of crop bounds, it can be rectangle or circle style (default is `CropStyle.rectangle`).                                                                                                                                                                                                                                  | CropStyle                       |
 | `aspectRatioPresets`                  | controls the list of aspect ratios in the crop menu view.                                                                                                                                                                                                                                                                                   | List<CropAspectRatioPresetData> |
 
@@ -345,6 +346,7 @@ CroppedFile croppedFile = await ImageCropper().cropImage(
           color: Colors.black54,
         ),
         confirmButtonColor: Color(0xFF02205F),
+        confirmTextButtonColor: Color(0xFF0A85FF),
         embedInNavigationController: true,
         aspectRatioPresets: [
           CropAspectRatioPreset.original,
